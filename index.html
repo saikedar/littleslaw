@@ -1,0 +1,2187 @@
+
+<title>Little's Law</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  background: #fff;
+  color: #0a0a0a;
+  font-family: -apple-system, 'Segoe UI', system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  padding: 64px 24px 120px;
+}
+
+.wrap {
+  max-width: 600px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 52px;
+}
+
+/* ── HEADER ── */
+.tag {
+  font-size: 10px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.24em;
+  color: #c0c0c0;
+  margin-bottom: 10px;
+}
+h1 {
+  font-family: Georgia, serif;
+  font-size: clamp(34px, 6vw, 56px);
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  line-height: 1;
+  margin-bottom: 14px;
+}
+h1 em { font-style: italic; }
+.sub {
+  font-size: 14px;
+  color: #888;
+  line-height: 1.6;
+  max-width: 420px;
+}
+
+/* ── CREDIT ── */
+.credit {
+  margin-top: 16px; padding-top: 22px; border-top: 1px solid #f0f0f0;
+  text-align: center; font-size: 11.5px; color: #aab; letter-spacing: 0.02em;
+}
+.credit strong { color: #667; font-weight: 700; }
+
+/* ── STUDENT NOTE ── */
+.note { border: 1px solid #e7e7e7; border-radius: 8px; background: #fbfbfc; }
+.note > summary {
+  list-style: none; cursor: pointer; padding: 14px 20px;
+  display: flex; align-items: center; gap: 10px;
+  font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.14em; color: #667;
+}
+.note > summary::-webkit-details-marker { display: none; }
+.note > summary:focus-visible { outline: 2px solid #0a0a0a; outline-offset: -2px; border-radius: 8px; }
+.note > summary .chev { margin-left: auto; transition: transform 0.2s; color: #bbb; font-size: 13px; }
+.note[open] > summary .chev { transform: rotate(90deg); }
+.note > summary .note-tag {
+  font-family: Georgia, serif; font-style: italic; font-weight: 700; text-transform: none;
+  letter-spacing: 0; color: #0a0a0a; font-size: 14px;
+}
+.note-body { padding: 4px 24px 24px; max-width: 64ch; }
+.note-body h3 {
+  font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.13em;
+  color: #aab; margin: 22px 0 9px;
+}
+.note-body p { font-size: 13.5px; line-height: 1.62; color: #444; margin-bottom: 10px; }
+.note-body .eqn {
+  font-family: Georgia, serif; font-size: 17px; text-align: center; color: #0a0a0a;
+  padding: 12px; background: #fff; border: 1px solid #eee; border-radius: 6px; margin: 4px 0 6px;
+}
+.note-body .eqn em { font-style: italic; }
+.note-body table { width: 100%; border-collapse: collapse; margin: 4px 0 8px; font-size: 12.5px; }
+.note-body th, .note-body td { text-align: left; padding: 7px 10px; border-bottom: 1px solid #eee; }
+.note-body th { font-size: 9px; text-transform: uppercase; letter-spacing: 0.08em; color: #aab; font-weight: 700; }
+.note-body td:first-child {
+  font-family: Georgia, serif; font-style: italic; font-weight: 700; color: #556; width: 48px;
+}
+.note-body ol { margin: 4px 0 4px 20px; }
+.note-body li { font-size: 13.5px; line-height: 1.55; color: #444; margin-bottom: 6px; }
+.note-body strong { color: #0a0a0a; }
+.note-body em { color: #333; }
+
+/* ── TABS ── */
+.tabs {
+  display: flex;
+  gap: 2px;
+  border-bottom: 1px solid #f0f0f0;
+}
+.tab {
+  appearance: none;
+  background: none;
+  border: none;
+  padding: 13px 20px;
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  color: #bbb;
+  cursor: pointer;
+  border-bottom: 2px solid transparent;
+  margin-bottom: -1px;
+  transition: color 0.18s, border-color 0.18s;
+}
+.tab:hover:not(.active) { color: #888; }
+.tab.active { color: #0a0a0a; border-color: #0a0a0a; }
+.tab:focus-visible { outline: 2px solid #0a0a0a; outline-offset: -2px; }
+.tab-num {
+  font-family: Georgia, serif;
+  font-style: italic;
+  font-weight: 700;
+  margin-right: 7px;
+  color: #ddd;
+}
+.tab.active .tab-num { color: #0a0a0a; }
+
+.tabpanel { display: none; }
+.tabpanel.active { display: block; }
+#tab-day.active {
+  display: flex;
+  flex-direction: column;
+  gap: 52px;
+}
+
+/* ── FORMULA ── */
+.formula {
+  display: flex;
+  align-items: flex-end;
+  border-top: 1px solid #f0f0f0;
+  border-bottom: 1px solid #f0f0f0;
+  padding: 28px 0;
+  gap: 0;
+}
+.fv {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+}
+.fsym {
+  font-family: Georgia, serif;
+  font-style: italic;
+  font-size: clamp(52px, 9vw, 80px);
+  font-weight: 700;
+  line-height: 1;
+  transition: color 0.4s ease;
+  color: #0a0a0a;
+}
+.fname {
+  font-size: 9px;
+  text-transform: uppercase;
+  letter-spacing: 0.2em;
+  color: #ccc;
+}
+.fnum {
+  font-size: 13px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  font-family: 'Courier New', monospace;
+  color: #ccc;
+  min-height: 18px;
+  transition: color 0.4s ease;
+}
+.fop {
+  font-size: 40px;
+  font-weight: 200;
+  color: #ddd;
+  padding: 0 6px;
+  margin-bottom: 23px;
+  line-height: 1;
+}
+
+/* ── SCENARIOS ── */
+.sc-label {
+  font-size: 10px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.2em;
+  color: #c0c0c0;
+  margin-bottom: 10px;
+}
+.sc-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+}
+.sc-btn {
+  border: 1.5px solid #ebebeb;
+  border-radius: 5px;
+  background: #fff;
+  padding: 14px 14px 12px;
+  cursor: pointer;
+  text-align: left;
+  transition: border-color 0.18s;
+  color: #0a0a0a;
+  position: relative;
+}
+.sc-btn:focus-visible { outline: 2px solid #0a0a0a; outline-offset: 3px; }
+.sc-btn:hover:not(.selected) { border-color: #ccc; }
+.sc-btn.selected { border-width: 2px; }
+.sc-btn.selected[data-key="busy"]   { border-color: #FF2D55; }
+.sc-btn.selected[data-key="normal"] { border-color: #FFCC00; }
+.sc-btn.selected[data-key="slack"]  { border-color: #00C9B1; }
+.sc-name {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.09em;
+  margin-bottom: 5px;
+}
+.sc-pip {
+  width: 8px; height: 8px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+.sc-note {
+  font-size: 11px;
+  color: #aaa;
+  line-height: 1.45;
+}
+
+/* ── GRID (canvas) ── */
+.grid-section { display: none; }
+.grid-section.show { display: block; }
+
+/* ── DEPARTMENT WARDS ── */
+.depts-cap {
+  font-size: 12px;
+  color: #aaa;
+  margin-bottom: 14px;
+  font-style: italic;
+}
+.depts-cap em { font-family: Georgia, serif; font-style: italic; color: #777; }
+.depts {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 10px;
+}
+@media (max-width: 580px) { .depts { grid-template-columns: repeat(2, 1fr); } }
+.dept {
+  border: 1px solid #ececec;
+  border-radius: 6px;
+  padding: 13px 13px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 11px;
+  min-height: 168px;
+  transition: border-color 0.35s;
+}
+.dept.lit { border-color: var(--dept-col); }
+.dept-head { display: flex; align-items: center; gap: 7px; }
+.dept-icon { width: 17px; height: 17px; flex-shrink: 0; color: #b3bcc6; transition: color 0.35s; }
+.dept.lit .dept-icon { color: var(--dept-col); }
+.dept-name {
+  font-size: 9.5px; font-weight: 700; text-transform: uppercase;
+  letter-spacing: 0.07em; color: #667; flex: 1; line-height: 1.1;
+}
+.dept-count {
+  font-size: 15px; font-weight: 800; font-variant-numeric: tabular-nums;
+  color: #d2d2d2; transition: color 0.35s;
+}
+.dept-ward {
+  display: flex; flex-wrap: wrap; gap: 3px;
+  align-content: flex-start; flex: 1;
+}
+.person { width: 11px; height: 15px; flex-shrink: 0; }
+.person .pp { fill: none; stroke: #dadada; stroke-width: 1.3;
+  transition: fill 0.25s, stroke 0.25s, transform 0.25s; }
+.person.on .pp { fill: currentColor; stroke: none; }
+
+/* ── REVEAL BUTTON ── */
+.reveal-row { display: none; align-items: center; gap: 18px; }
+.reveal-row.show { display: flex; }
+.rev-btn {
+  background: #0a0a0a;
+  color: #fff;
+  border: none;
+  border-radius: 4px;
+  padding: 13px 28px;
+  font-size: 12px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.11em;
+  cursor: pointer;
+  transition: opacity 0.2s, transform 0.12s;
+  flex-shrink: 0;
+}
+.rev-btn:hover:not(:disabled) { opacity: 0.8; }
+.rev-btn:active:not(:disabled) { transform: scale(0.96); }
+.rev-btn:focus-visible { outline: 2px solid #0a0a0a; outline-offset: 3px; }
+.rev-btn:disabled { opacity: 0.25; cursor: default; }
+.rev-hint { font-size: 12px; color: #bbb; }
+
+/* ── RESULTS ── */
+.results { display: none; flex-direction: column; gap: 36px; }
+.results.show { display: flex; }
+
+/* W big reveal */
+.w-block {
+  display: flex;
+  align-items: flex-start;
+  gap: 0;
+  position: relative;
+  padding-left: 22px;
+}
+.w-stripe {
+  position: absolute;
+  left: 0; top: 4px; bottom: 4px;
+  width: 3px;
+  border-radius: 2px;
+  transition: background 0.4s;
+}
+.w-number {
+  font-size: clamp(56px, 12vw, 88px);
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+  transition: color 0.4s;
+}
+.w-unit {
+  font-size: 18px;
+  color: #bbb;
+  margin-top: 14px;
+  margin-left: 8px;
+  line-height: 1;
+}
+.w-eq {
+  font-size: 11px;
+  font-family: 'Courier New', monospace;
+  color: #ccc;
+  margin-top: 8px;
+}
+
+/* ── COMPARISON ── */
+.cmp-head {
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: 0.18em;
+  color: #c0c0c0;
+  margin-bottom: 16px;
+}
+.cmp-row {
+  display: grid;
+  grid-template-columns: 58px 1fr 46px;
+  align-items: center;
+  gap: 14px;
+  margin-bottom: 8px;
+}
+.cmp-name {
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.07em;
+}
+.cmp-track {
+  height: 14px;
+  background: #f5f5f5;
+  border-radius: 2px;
+  overflow: hidden;
+}
+.cmp-bar {
+  height: 100%;
+  width: 0;
+  border-radius: 2px;
+  transition: width 0.85s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.4s;
+}
+.cmp-val {
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+  font-family: 'Courier New', monospace;
+  color: #bbb;
+  text-align: right;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cmp-bar { transition: width 0s; }
+  .fsym, .fnum { transition: none; }
+}
+
+/* ── DIVIDER ── */
+.divider {
+  border-top: 1px solid #f0f0f0;
+  padding-top: 52px;
+  margin-top: 0;
+}
+
+/* ── WEEK BUILDER ── */
+.week-intro { margin-bottom: 26px; }
+.week-intro .tag { margin-bottom: 14px; }
+.week-intro h2 {
+  font-family: Georgia, serif;
+  font-size: clamp(24px, 4.5vw, 36px);
+  font-weight: 700;
+  letter-spacing: -0.025em;
+  line-height: 1.05;
+  margin-bottom: 12px;
+}
+.week-intro h2 em { font-style: italic; }
+.week-intro p {
+  font-size: 14px;
+  color: #888;
+  line-height: 1.6;
+  max-width: 440px;
+}
+
+.week-grid {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 6px;
+  margin-bottom: 14px;
+}
+.day-cell {
+  border: 1.5px solid #ebebeb;
+  border-radius: 5px;
+  background: #fff;
+  padding: 12px 4px 10px;
+  cursor: pointer;
+  text-align: center;
+  transition: border-color 0.18s, background 0.25s;
+  color: #0a0a0a;
+  user-select: none;
+}
+.day-cell:focus-visible { outline: 2px solid #0a0a0a; outline-offset: 2px; }
+.day-dow {
+  font-size: 9px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: #bbb;
+  margin-bottom: 7px;
+}
+.day-letter {
+  font-family: Georgia, serif;
+  font-weight: 700;
+  font-size: 22px;
+  line-height: 1;
+  transition: color 0.25s;
+}
+.day-cell[data-type="busy"]   { border-color:#FF2D55; background:rgba(255,45,85,0.06); }
+.day-cell[data-type="normal"] { border-color:#FFCC00; background:rgba(255,204,0,0.09); }
+.day-cell[data-type="slack"]  { border-color:#00C9B1; background:rgba(0,201,177,0.07); }
+.day-cell[data-type="busy"]   .day-letter { color:#FF2D55; }
+.day-cell[data-type="normal"] .day-letter { color:#CCAA00; }
+.day-cell[data-type="slack"]  .day-letter { color:#00A896; }
+
+.week-controls {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+.week-hint { font-size: 12px; color: #bbb; }
+.legend {
+  display: flex;
+  gap: 14px;
+  margin-left: auto;
+}
+.legend span {
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: #999;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+.legend i {
+  width: 8px; height: 8px; border-radius: 50%; display: inline-block;
+}
+
+/* week reveal + results */
+.week-reveal { display: flex; align-items: center; gap: 18px; margin-top: 28px; }
+.week-results { display: none; flex-direction: column; gap: 34px; margin-top: 38px; }
+.week-results.show { display: flex; }
+
+/* area chart */
+.chart-caption {
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: 0.16em;
+  color: #c0c0c0;
+  margin-bottom: 6px;
+}
+.chart-axis-y {
+  font-size: 11px; color:#bbb; margin-bottom: 14px;
+}
+.chart-frame {
+  position: relative;
+  height: 200px;
+  border-left: 1px solid #e8e8e8;
+  border-bottom: 1px solid #e8e8e8;
+}
+.chart-bars {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: flex-end;
+  gap: 2px;
+}
+.day-block {
+  position: relative;
+  height: 0;
+  border-radius: 3px 3px 0 0;
+  transition: height 0.7s cubic-bezier(0.16, 1, 0.3, 1);
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  min-width: 2px;
+  overflow: hidden;
+}
+.day-block-letter {
+  font-size: 10px;
+  font-weight: 700;
+  color: rgba(0,0,0,0.5);
+  padding-top: 4px;
+}
+.avg-line {
+  position: absolute;
+  left: 0; right: 0;
+  border-top: 2px dashed #0a0a0a;
+  opacity: 0;
+  transition: opacity 0.5s 0.6s;
+  pointer-events: none;
+}
+.avg-tag {
+  position: absolute;
+  right: 0;
+  top: -22px;
+  font-size: 11px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  background: #0a0a0a;
+  color: #fff;
+  padding: 3px 8px;
+  border-radius: 3px;
+  white-space: nowrap;
+}
+.chart-axis-x {
+  display: flex;
+  justify-content: space-between;
+  font-size: 10px;
+  color: #ccc;
+  margin-top: 7px;
+}
+
+/* weekly summary number */
+.week-summary {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 28px;
+  align-items: center;
+}
+.wk-big { display: flex; align-items: baseline; gap: 8px; }
+.wk-num {
+  font-size: clamp(48px, 10vw, 76px);
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+}
+.wk-unit { font-size: 16px; color: #bbb; }
+.wk-stats { display: flex; flex-direction: column; gap: 9px; }
+.wk-stat { display: flex; justify-content: space-between; font-size: 13px; border-bottom: 1px solid #f4f4f4; padding-bottom: 8px; }
+.wk-stat:last-child { border-bottom: none; }
+.wk-stat b { font-variant-numeric: tabular-nums; font-weight: 700; }
+.wk-stat span { color: #999; }
+.wk-note {
+  font-size: 12.5px;
+  color: #888;
+  line-height: 1.65;
+}
+.wk-note strong { color: #0a0a0a; }
+
+/* ── BRUTE FORCE TABLE ── */
+.bf-meta {
+  font-size: 12px;
+  color: #bbb;
+  margin-bottom: 18px;
+  font-variant-numeric: tabular-nums;
+}
+.bf-meta b { color:#0a0a0a; font-weight:700; }
+.bf-controls { display:flex; align-items:center; gap:18px; margin-bottom:24px; flex-wrap:wrap; }
+
+.bf-scroll { overflow-x: auto; border: 1px solid #f0f0f0; border-radius: 6px; }
+table.bf {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12px;
+}
+table.bf thead th {
+  position: sticky; top: 0;
+  background: #fff;
+  text-align: left;
+  font-size: 9px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.13em;
+  color: #bbb;
+  padding: 12px 14px;
+  border-bottom: 1.5px solid #f0f0f0;
+  white-space: nowrap;
+}
+table.bf thead th.num { text-align: right; }
+table.bf tbody td {
+  padding: 8px 14px;
+  border-bottom: 1px solid #f6f6f6;
+  vertical-align: middle;
+}
+table.bf tbody td.num {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  font-family: 'Courier New', monospace;
+}
+table.bf tbody tr:last-child td { border-bottom: none; }
+table.bf tbody tr.highlight td { background: #fbfbe8; }
+table.bf tbody tr.highlight td:first-child { box-shadow: inset 3px 0 0 #FFCC00; }
+
+.comp { display: flex; gap: 2px; }
+.comp i {
+  width: 13px; height: 16px; border-radius: 2px; display: inline-block;
+}
+.comp i.busy   { background:#FF2D55; }
+.comp i.normal { background:#FFCC00; }
+.comp i.slack  { background:#00C9B1; }
+
+.w-cell {
+  font-weight: 700;
+  border-radius: 3px;
+  padding: 3px 8px !important;
+  display: inline-block;
+  min-width: 52px;
+  text-align: right;
+  opacity: 0;
+  transition: opacity 0.35s;
+}
+.w-cell.shown { opacity: 1; }
+.w-pending { color: #ddd; }
+.tag-min, .tag-max, .tag-you {
+  font-size: 8px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  padding: 2px 6px;
+  border-radius: 3px;
+  margin-left: 8px;
+  vertical-align: middle;
+  opacity: 0;
+  transition: opacity 0.4s;
+}
+.tag-min { background:#00C9B1; color:#063d36; }
+.tag-max { background:#FF2D55; color:#fff; }
+.tag-you { background:#0a0a0a; color:#fff; }
+.tag-min.shown, .tag-max.shown, .tag-you.shown { opacity: 1; }
+
+/* ── DISTRIBUTION / RANGE UI ── */
+.fnum .fr { color:#bbb; font-weight:400; }
+
+.w-range {
+  font-size: 13.5px;
+  color: #999;
+  margin-top: 12px;
+  font-variant-numeric: tabular-nums;
+}
+.w-range b { font-weight: 700; }
+.w-bandbar {
+  position: relative;
+  height: 12px;
+  background: #f2f2f2;
+  border-radius: 6px;
+  margin-top: 14px;
+  max-width: 400px;
+}
+.w-bandbar .scale0, .w-bandbar .scaleM {
+  position: absolute; top: 16px;
+  font-size: 9px; color: #ccc; font-variant-numeric: tabular-nums;
+}
+.w-bandbar .scale0 { left: 0; }
+.w-bandbar .scaleM { right: 0; }
+.w-bandfill {
+  position: absolute; top: 0; bottom: 0;
+  border-radius: 6px; opacity: 0.32;
+  width: 0; transition: left .7s cubic-bezier(0.16,1,0.3,1), width .7s cubic-bezier(0.16,1,0.3,1);
+}
+.w-bandmark {
+  position: absolute; top: -3px; width: 3px; height: 18px;
+  border-radius: 2px; left: 0; opacity: 0; transition: left .7s, opacity .5s .3s;
+}
+
+/* comparison turned into range bars */
+.cmp-track { position: relative; overflow: visible; }
+.cmp-band { position:absolute; top:0; bottom:0; border-radius:3px; opacity:0.30;
+  left:0; width:0; transition:left .75s cubic-bezier(0.16,1,0.3,1), width .75s cubic-bezier(0.16,1,0.3,1); }
+.cmp-mark { position:absolute; top:-3px; width:3px; height:20px; border-radius:2px;
+  left:0; opacity:0; transition:left .75s cubic-bezier(0.16,1,0.3,1), opacity .5s .35s; }
+.cmp-val { line-height: 1.3; }
+.cmp-val .cv-exp { color:#888; font-weight:700; display:block; }
+.cmp-val .cv-rng { color:#ccc; font-size:9px; }
+
+/* week weekly band */
+.avg-band {
+  position:absolute; left:0; right:0;
+  background: rgba(10,10,10,0.07);
+  opacity:0; transition:opacity .5s .4s; pointer-events:none;
+}
+
+/* bf range subtext */
+.w-sub { display:block; font-size:9px; color:#bbb; font-weight:600; margin-top:2px;
+  font-family:'Courier New',monospace; }
+.w-spark { display:block; width:112px; height:28px; margin:5px 0 0 auto;
+  opacity:0; transition:opacity 0.35s; }
+.w-spark.shown { opacity:1; }
+
+/* ── MONTE-CARLO HISTOGRAM ── */
+.hist-frame {
+  position: relative;
+  height: 156px;
+  margin-top: 26px;
+  border-left: 1px solid #e8e8e8;
+  border-bottom: 1px solid #e8e8e8;
+}
+.hist-bars {
+  position: absolute; inset: 0;
+  display: flex; align-items: flex-end; gap: 2px; padding: 0 1px;
+}
+.hist-bar {
+  flex: 1; height: 0;
+  border-radius: 2px 2px 0 0;
+  transition: height 0.5s cubic-bezier(0.16,1,0.3,1);
+}
+.hist-mark {
+  position: absolute; top: 0; bottom: 0; width: 0;
+  opacity: 0; transition: opacity 0.4s 0.5s;
+}
+.hist-mark.edge { border-left: 1.5px dashed #9aa6b2; }
+.hist-mark.exp  { border-left: 2px solid #0a0a0a; }
+.hist-mark span {
+  position: absolute; top: -19px; left: 50%; transform: translateX(-50%);
+  font-size: 9px; font-weight: 700; letter-spacing: 0.04em;
+  padding: 2px 6px; border-radius: 3px; white-space: nowrap;
+}
+.hist-mark.exp span  { background: #0a0a0a; color: #fff; }
+.hist-mark.edge span { background: #eef1f4; color: #6b7886; top: -18px; }
+.hist-band {
+  position: absolute; top: 0; bottom: 0;
+  background: rgba(10,10,10,0.05);
+  opacity: 0; transition: opacity 0.4s 0.4s;
+}
+.hist-axis {
+  display: flex; justify-content: space-between;
+  font-size: 10px; color: #ccc; margin-top: 8px;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ── DEPARTMENT FLOW-TIME BARS (shared across tabs) ── */
+.dwbars { display: flex; flex-direction: column; gap: 9px; }
+.dwrow {
+  display: grid;
+  grid-template-columns: 118px 1fr 70px;
+  align-items: center; gap: 12px;
+}
+.dwname {
+  font-size: 10px; font-weight: 700; text-transform: uppercase;
+  letter-spacing: 0.05em; color: #5a6573;
+  display: flex; align-items: center; gap: 7px;
+}
+.dwname svg { width: 14px; height: 14px; color: #aab4bf; flex-shrink: 0; }
+.dwtrack {
+  height: 16px; background: #f4f4f4; border-radius: 3px;
+  position: relative; overflow: hidden;
+}
+.dwtrack.open { overflow: visible; }
+.dwfill {
+  height: 100%; width: 0; border-radius: 3px;
+  transition: width 0.8s cubic-bezier(0.16,1,0.3,1);
+}
+.dwband {
+  position: absolute; top: 0; bottom: 0; left: 0; width: 0;
+  border-radius: 3px; opacity: 0.34;
+  transition: left 0.8s cubic-bezier(0.16,1,0.3,1), width 0.8s cubic-bezier(0.16,1,0.3,1);
+}
+.dwmark {
+  position: absolute; top: -3px; width: 3px; height: 22px;
+  border-radius: 2px; left: 0; opacity: 0;
+  transition: left 0.8s cubic-bezier(0.16,1,0.3,1), opacity 0.5s 0.35s;
+}
+.dwval {
+  font-size: 11.5px; font-weight: 700; text-align: right;
+  font-variant-numeric: tabular-nums; color: #777;
+}
+.dwval small { color: #bbb; font-weight: 400; }
+.dept-w-wrap { display: none; }
+.dept-w-wrap.show { display: block; }
+.dept-w-note {
+  font-size: 12px; color: #888; line-height: 1.6; margin-top: 16px; max-width: 560px;
+}
+.dept-w-note strong { color: #0a0a0a; }
+.dwscale {
+  display: flex; justify-content: space-between;
+  font-size: 9px; color: #ccc; margin-top: 7px;
+  padding-left: 130px; font-variant-numeric: tabular-nums;
+}
+
+/* ── INVENTORY REFRAMING ── */
+.inv { border: 1px solid #ececec; border-radius: 8px; padding: 20px 24px; }
+.inv-eyebrow {
+  font-size: 10px; font-weight: 700; text-transform: uppercase;
+  letter-spacing: 0.18em; color: #c0c0c0; margin-bottom: 4px;
+}
+.inv-lead { font-size: 13px; color: #888; line-height: 1.5; margin-bottom: 18px; }
+.inv-lead em { font-family: Georgia, serif; font-style: italic; color: #555; }
+.inv-grid {
+  display: grid; grid-template-columns: 26px 1fr 1fr 96px;
+  gap: 10px 14px; align-items: baseline;
+}
+.inv-h { font-size: 9px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.09em; color: #bbb; }
+.inv-h.r { text-align: right; }
+.inv-sym { font-family: Georgia, serif; font-style: italic; font-weight: 700; font-size: 17px; color: #9aa3ad; }
+.inv-d { font-size: 12.5px; color: #556; line-height: 1.35; }
+.inv-d small { color: #aab; }
+.inv-v { text-align: right; font-variant-numeric: tabular-nums; font-weight: 700; font-family: 'Courier New', monospace; color: #ccc; font-size: 12.5px; transition: color 0.3s; }
+.inv-turns {
+  margin-top: 18px; padding-top: 16px; border-top: 1px solid #f0f0f0;
+  font-size: 13px; color: #666; line-height: 1.65;
+}
+.inv-turns b { color: #0a0a0a; font-variant-numeric: tabular-nums; }
+.inv-eg { font-size: 11.5px; color: #aaa; line-height: 1.55; margin-top: 9px; }
+.inv-eg b { color: #777; font-variant-numeric: tabular-nums; font-weight: 700; }
+
+/* ── ACCESSIBILITY ── */
+.sr-only {
+  position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+  overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0;
+}
+
+/* ── LIVE PATIENT FLOW ── */
+.flow-wrap { margin-bottom: 30px; }
+.flow-head { display: flex; align-items: center; gap: 14px; margin-bottom: 11px; }
+.flow-title {
+  font-size: 10px; font-weight: 700; text-transform: uppercase;
+  letter-spacing: 0.16em; color: #c0c0c0; flex: 1;
+}
+.flow-btn {
+  appearance: none; border: 1.5px solid #ddd; background: #fff;
+  border-radius: 4px; padding: 6px 15px; font-size: 11px; font-weight: 700;
+  letter-spacing: 0.05em; text-transform: uppercase; cursor: pointer; color: #333;
+  transition: border-color 0.2s; min-width: 84px;
+}
+.flow-btn:hover { border-color: #aaa; }
+.flow-btn:focus-visible { outline: 2px solid #0a0a0a; outline-offset: 2px; }
+.flow-canvas-wrap {
+  border: 1px solid #f0f0f0; border-radius: 6px; overflow: hidden; background: #fcfcfd;
+}
+.flow-canvas-wrap canvas { display: block; width: 100%; }
+.flow-legend {
+  display: flex; gap: 22px; margin-top: 9px; font-size: 10.5px; color: #aaa;
+  flex-wrap: wrap;
+}
+.flow-legend b { color: #555; font-variant-numeric: tabular-nums; font-weight: 700; }
+
+/* ── M/M/c UTILIZATION EXPLORER ── */
+.mmc { border: 1px solid #ececec; border-radius: 8px; padding: 22px 24px; margin-top: 30px; }
+.mmc-top { display: flex; justify-content: space-between; gap: 20px; flex-wrap: wrap; align-items: flex-end; margin-bottom: 20px; }
+.mmc h4 { font-family: Georgia, serif; font-size: 19px; font-weight: 700; letter-spacing: -0.01em; margin-bottom: 6px; }
+.mmc h4 em { font-style: italic; }
+.mmc-sub { font-size: 12px; color: #999; max-width: 400px; line-height: 1.55; }
+.mmc-stats { display: flex; gap: 26px; flex-shrink: 0; }
+.mmc-rho { text-align: right; flex-shrink: 0; }
+.mmc-rho-val { font-size: 36px; font-weight: 800; font-variant-numeric: tabular-nums; line-height: 1; transition: color 0.3s; }
+.mmc-rho-lbl { font-size: 9px; text-transform: uppercase; letter-spacing: 0.14em; color: #bbb; margin-top: 5px; }
+.mmc-slider-row { display: flex; align-items: center; gap: 14px; margin-bottom: 20px; }
+.mmc-slider-row label { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: #667; white-space: nowrap; }
+.mmc-slider-row input[type=range] { flex: 1; accent-color: #0a0a0a; height: 4px; }
+.mmc-slider-row input[type=range]:focus-visible { outline: 2px solid #0a0a0a; outline-offset: 4px; }
+.mmc-beds { font-size: 13px; font-weight: 800; font-variant-numeric: tabular-nums; min-width: 92px; text-align: right; }
+.mmc-curve-wrap canvas { display: block; width: 100%; }
+.mmc-axis { display: flex; justify-content: space-between; font-size: 9px; color: #ccc; margin-top: 6px; }
+.mmc-readout { font-size: 12.5px; color: #888; line-height: 1.6; margin-top: 16px; }
+.mmc-readout strong { color: #0a0a0a; }
+</style>
+
+<div class="wrap">
+
+  <div>
+    <p class="tag">Operations Management</p>
+    <h1>Little's <em>Law</em></h1>
+    <p class="sub">In any stable system, the number of items inside equals the arrival rate times the time each item spends. Each day type here is a <em>distribution</em>, not one fixed number — so flow time comes back as a range. Pick a scenario, then reveal it.</p>
+  </div>
+
+  <details class="note">
+    <summary><span class="note-tag">Student note</span> — read before you explore <span class="chev">›</span></summary>
+    <div class="note-body">
+      <h3>The law</h3>
+      <p>In any stable process, the average number of items inside it equals how fast they arrive times how long each one stays:</p>
+      <div class="eqn"><em>L</em> = <em>λ</em> × <em>W</em> &nbsp;&nbsp;·&nbsp;&nbsp; In&nbsp;system = Throughput × Flow&nbsp;time</div>
+      <p>It assumes nothing about arrival patterns or service order — only that the system is stable (what comes in eventually goes out). That generality is why it shows up everywhere.</p>
+
+      <h3>Three vocabularies, one equation</h3>
+      <table>
+        <tr><th></th><th>Operations</th><th>Inventory / supply chain</th></tr>
+        <tr><td>L</td><td>patients (or jobs) in the system</td><td>average inventory on hand</td></tr>
+        <tr><td>λ</td><td>throughput / arrival rate</td><td>demand rate</td></tr>
+        <tr><td>W</td><td>flow time (wait)</td><td>days of supply</td></tr>
+      </table>
+      <p>Rearranged, <strong>W = L ÷ λ</strong> and <strong>inventory turns = λ ÷ L = 1 ÷ W</strong>. Cutting flow time and raising turns are the same act.</p>
+
+      <h3>Working through the tool</h3>
+      <p><strong>One Day</strong> — L split across departments. <strong>Surgery holds the most patients despite the fewest arrivals</strong>, because each stays longest (high W). Per resource, L = λ × W still holds.</p>
+      <p><strong>One Week</strong> — the weekly average is <strong>throughput-weighted</strong>, not a plain average: busy days carry more patients, so they pull it up. The Monte-Carlo histogram shows day-to-day variation largely averages out over a week.</p>
+      <p><strong>Every Week</strong> — across all 36 possible weeks, flow time runs from the all-slack to the all-busy mix; each row's sparkline is that composition's full distribution on a shared axis.</p>
+
+      <h3>The capacity lesson — "the queue underneath"</h3>
+      <p>Wait time is roughly flat while beds are spare, then <strong>explodes as utilization passes ~85%</strong>. Running near full is fragile — the last few percent of utilization cost disproportionate wait. Managers buy <strong>safety capacity</strong> precisely to stay off the steep part of the curve.</p>
+
+      <h3>Three things to remember</h3>
+      <ol>
+        <li>L = λ × W links the three metrics — fix any two and the third is determined.</li>
+        <li>To cut wait, reduce WIP (L) or raise throughput (λ); working harder without controlling WIP barely helps.</li>
+        <li>Utilization and waiting time are <strong>nonlinearly</strong> related — high utilization is not free.</li>
+      </ol>
+    </div>
+  </details>
+
+  <nav class="tabs" role="tablist" aria-label="Little's Law views">
+    <button class="tab active" id="t-day"  role="tab" aria-controls="tab-day"  aria-selected="true"  tabindex="0"  onclick="showTab('day')"><span class="tab-num">i</span>One Day</button>
+    <button class="tab"        id="t-week" role="tab" aria-controls="tab-week" aria-selected="false" tabindex="-1" onclick="showTab('week')"><span class="tab-num">ii</span>One Week</button>
+    <button class="tab"        id="t-bf"   role="tab" aria-controls="tab-bf"   aria-selected="false" tabindex="-1" onclick="showTab('bf')"><span class="tab-num">iii</span>Every Week</button>
+  </nav>
+
+  <div class="tabpanel active" id="tab-day" role="tabpanel" aria-labelledby="t-day">
+
+  <div class="formula" role="math" aria-label="L equals lambda times W">
+    <div class="fv">
+      <div class="fsym" id="sym-L">L</div>
+      <div class="fname">In System</div>
+      <div class="fnum" id="fn-L">—</div>
+    </div>
+    <div class="fop">=</div>
+    <div class="fv">
+      <div class="fsym" id="sym-lam">λ</div>
+      <div class="fname">Throughput</div>
+      <div class="fnum" id="fn-lam">—</div>
+    </div>
+    <div class="fop">×</div>
+    <div class="fv">
+      <div class="fsym" id="sym-W" style="color:#ddd">W</div>
+      <div class="fname">Flow Time</div>
+      <div class="fnum" id="fn-W">—</div>
+    </div>
+  </div>
+
+  <div class="inv">
+    <p class="inv-eyebrow">Same law · different words</p>
+    <p class="inv-lead">For finance & supply chain, Little's Law is the <em>inventory-turns</em> identity — the very same equation, just renamed.</p>
+    <div class="inv-grid">
+      <div class="inv-h"></div>
+      <div class="inv-h">Hospital (flow)</div>
+      <div class="inv-h">Supply chain (stock)</div>
+      <div class="inv-h r">This day</div>
+
+      <div class="inv-sym">L</div>
+      <div class="inv-d">Patients in system</div>
+      <div class="inv-d">Average inventory <small>(units on hand)</small></div>
+      <div class="inv-v" id="inv-L">—</div>
+
+      <div class="inv-sym">λ</div>
+      <div class="inv-d">Throughput / arrivals</div>
+      <div class="inv-d">Demand rate <small>(units sold / day)</small></div>
+      <div class="inv-v" id="inv-lam">—</div>
+
+      <div class="inv-sym">W</div>
+      <div class="inv-d">Flow time</div>
+      <div class="inv-d">Days of supply <small>(how long a unit sits)</small></div>
+      <div class="inv-v" id="inv-W">—</div>
+    </div>
+    <p class="inv-turns" id="inv-turns">Pick a scenario to see the turns.</p>
+    <p class="inv-eg">Retail check: a store selling <b>50</b>/day that holds <b>1,500</b> units carries <b>30</b> days of supply → <b>~12</b> turns/year. Same L = λ × W — only the clock is slower.</p>
+  </div>
+
+  <div>
+    <p class="sc-label">Select a scenario</p>
+    <div class="sc-grid">
+      <button class="sc-btn" data-key="busy" onclick="pick('busy')">
+        <div class="sc-name">
+          <span class="sc-pip" style="background:#FF2D55"></span>Busy Day
+        </div>
+        <div class="sc-note">Surge in arrivals. Queue builds fast.</div>
+      </button>
+      <button class="sc-btn" data-key="normal" onclick="pick('normal')">
+        <div class="sc-name">
+          <span class="sc-pip" style="background:#FFCC00"></span>Normal Day
+        </div>
+        <div class="sc-note">Balanced flow. Manageable load.</div>
+      </button>
+      <button class="sc-btn" data-key="slack" onclick="pick('slack')">
+        <div class="sc-name">
+          <span class="sc-pip" style="background:#00C9B1"></span>Slack Day
+        </div>
+        <div class="sc-note">Light arrivals. Short waits.</div>
+      </button>
+    </div>
+  </div>
+
+  <div class="grid-section" id="grid-section">
+    <div class="flow-wrap">
+      <div class="flow-head">
+        <span class="flow-title">Live patient flow · one day compressed</span>
+        <button class="flow-btn" id="flow-btn" onclick="toggleFlow()" aria-pressed="false">► Play</button>
+      </div>
+      <div class="flow-canvas-wrap">
+        <canvas id="flow-canvas" width="600" height="150"
+          role="img" aria-label="Animation of patients arriving, being treated across departments, and discharged."></canvas>
+      </div>
+      <div class="flow-legend">
+        <span>Arrivals <b id="flow-lam">—</b>/day</span>
+        <span>In system now <b id="flow-now">0</b></span>
+        <span>Discharged <b id="flow-out">0</b></span>
+      </div>
+    </div>
+
+    <p class="depts-cap" id="depts-cap">The <em>L</em> patients in the hospital, spread across its departments</p>
+    <div class="depts" id="depts"></div>
+
+    <div class="dept-w-wrap" id="dept-w-wrap">
+      <p class="chart-caption" style="margin-top:26px">Flow time differs by department · W<sub>d</sub> = L<sub>d</sub> ÷ λ<sub>d</sub> × 24</p>
+      <div class="dwbars" id="dept-w-bars"></div>
+      <div class="dwscale"><span>0 h</span><span>50 h</span></div>
+      <p class="dept-w-note" id="dept-w-note"></p>
+
+      <div class="mmc">
+        <div class="mmc-top">
+          <div>
+            <h4>The queue <em>underneath</em></h4>
+            <p class="mmc-sub">Little's Law tells you the average, but <em>why</em> does a busy day hurt so much more? Because wait time explodes as beds fill. Drag to change capacity.</p>
+          </div>
+          <div class="mmc-stats">
+            <div class="mmc-rho">
+              <div class="mmc-rho-val" id="mmc-w">—</div>
+              <div class="mmc-rho-lbl">Added wait for a bed</div>
+            </div>
+            <div class="mmc-rho">
+              <div class="mmc-rho-val" id="mmc-rho">—</div>
+              <div class="mmc-rho-lbl">Bed utilization ρ</div>
+            </div>
+          </div>
+        </div>
+        <div class="mmc-slider-row">
+          <label for="mmc-beds-input">Beds</label>
+          <input type="range" id="mmc-beds-input" min="58" max="110" value="66"
+            oninput="updateMMC()" aria-label="Number of staffed beds">
+          <span class="mmc-beds" id="mmc-beds">66 beds</span>
+        </div>
+        <div class="mmc-curve-wrap">
+          <canvas id="mmc-canvas" width="600" height="220"
+            role="img" aria-label="Curve of extra waiting time for a bed against bed utilization, near zero at low utilization and rising steeply as utilization approaches 100 percent."></canvas>
+        </div>
+        <div class="mmc-axis"><span>0 h wait · 0%</span><span>bed utilization ρ →</span><span>100%</span></div>
+        <p class="mmc-readout" id="mmc-readout"></p>
+      </div>
+    </div>
+  </div>
+
+  <div class="sr-only" id="sr-status" role="status" aria-live="polite"></div>
+
+  <div class="reveal-row" id="rev-row">
+    <button class="rev-btn" id="rev-btn" onclick="revealW()">Reveal W →</button>
+    <span class="rev-hint">How long does a patient spend in this hospital?</span>
+  </div>
+
+  <div class="results" id="results">
+    <div class="w-block">
+      <div class="w-stripe" id="w-stripe"></div>
+      <div>
+        <div style="display:flex;align-items:baseline">
+          <div class="w-number" id="w-num">0.0</div>
+          <div class="w-unit">hours&nbsp;·&nbsp;expected</div>
+        </div>
+        <div class="w-range" id="w-range"></div>
+        <div class="w-bandbar" id="w-bandbar">
+          <div class="w-bandfill" id="w-bandfill"></div>
+          <div class="w-bandmark" id="w-bandmark"></div>
+          <span class="scale0">0 h</span>
+          <span class="scaleM">24 h</span>
+        </div>
+        <div class="w-eq" id="w-eq" style="margin-top:22px"></div>
+      </div>
+    </div>
+
+    <div>
+      <p class="cmp-head">Flow time across scenarios &nbsp;·&nbsp; band = best-to-worst case · tick = expected</p>
+      <div class="cmp-row">
+        <div class="cmp-name" style="color:#FF2D55">Busy</div>
+        <div class="cmp-track"><div class="cmp-band" id="band-busy" style="background:#FF2D55"></div><div class="cmp-mark" id="mark-busy" style="background:#FF2D55"></div></div>
+        <div class="cmp-val" id="val-busy"></div>
+      </div>
+      <div class="cmp-row">
+        <div class="cmp-name" style="color:#CCAA00">Normal</div>
+        <div class="cmp-track"><div class="cmp-band" id="band-normal" style="background:#FFCC00"></div><div class="cmp-mark" id="mark-normal" style="background:#CCAA00"></div></div>
+        <div class="cmp-val" id="val-normal"></div>
+      </div>
+      <div class="cmp-row">
+        <div class="cmp-name" style="color:#00A896">Slack</div>
+        <div class="cmp-track"><div class="cmp-band" id="band-slack" style="background:#00C9B1"></div><div class="cmp-mark" id="mark-slack" style="background:#00A896"></div></div>
+        <div class="cmp-val" id="val-slack"></div>
+      </div>
+    </div>
+  </div>
+
+  </div><!-- /tab-day -->
+
+  <!-- ── MODEL A WEEK ── -->
+  <section class="tabpanel" id="tab-week" role="tabpanel" aria-labelledby="t-week">
+    <div class="week-intro">
+      <p class="tag">Scale up · A full week</p>
+      <h2>Model a <em>week</em></h2>
+      <p>A real week is a mix of day types. Tap any day to cycle it through Busy, Normal, and Slack — then reveal the week's average flow time. Note: it isn't a plain average. Busy days push more patients through, so they pull the weekly wait upward more heavily.</p>
+    </div>
+
+    <div class="week-grid" id="week-grid"></div>
+
+    <div class="week-controls">
+      <span class="week-hint">Tap a day to change it →</span>
+      <div class="legend">
+        <span><i style="background:#FF2D55"></i>Busy</span>
+        <span><i style="background:#FFCC00"></i>Normal</span>
+        <span><i style="background:#00C9B1"></i>Slack</span>
+      </div>
+    </div>
+
+    <div class="week-reveal">
+      <button class="rev-btn" id="week-rev-btn" onclick="revealWeek()">Reveal weekly W →</button>
+      <span class="rev-hint">Average hours a patient waits across the week</span>
+    </div>
+
+    <div class="week-results" id="week-results">
+      <div>
+        <p class="chart-caption">Each block: width = patients that day · height = flow time W</p>
+        <p class="chart-axis-y">Flow time W (hours) ↑</p>
+        <div class="chart-frame">
+          <div class="avg-band" id="avg-band"></div>
+          <div class="chart-bars" id="chart-bars"></div>
+          <div class="avg-line" id="avg-line"><span class="avg-tag" id="avg-tag"></span></div>
+        </div>
+        <div class="chart-axis-x">
+          <span>← fewer patients</span>
+          <span>cumulative patients through the week →</span>
+        </div>
+      </div>
+
+      <div>
+        <p class="chart-caption">Distribution of weekly W · 6,000 simulated weeks</p>
+        <div class="hist-frame">
+          <div class="hist-band" id="hist-band"></div>
+          <div class="hist-bars" id="hist-bars"></div>
+          <div class="hist-mark edge" id="hist-p10"><span>P10</span></div>
+          <div class="hist-mark edge" id="hist-p90"><span>P90</span></div>
+          <div class="hist-mark exp"  id="hist-exp"><span id="hist-exp-lbl"></span></div>
+        </div>
+        <div class="hist-axis">
+          <span id="hist-x0"></span>
+          <span>simulated weekly flow time (hours) →</span>
+          <span id="hist-x1"></span>
+        </div>
+      </div>
+
+      <div>
+        <p class="chart-caption">Weekly flow time by department · W<sub>d</sub> = weekly W × department factor</p>
+        <div class="dwbars" id="week-dept-bars"></div>
+        <div class="dwscale"><span>0 h</span><span>50 h</span></div>
+      </div>
+
+      <div class="week-summary">
+        <div>
+          <div class="chart-caption">Weekly average W · expected</div>
+          <div class="wk-big">
+            <span class="wk-num" id="wk-num">0.0</span>
+            <span class="wk-unit">hours</span>
+          </div>
+        </div>
+        <div class="wk-stats">
+          <div class="wk-stat"><span>Likely range (10th–90th pct · 6,000 sims)</span><b id="wk-range">—</b></div>
+          <div class="wk-stat"><span>Patients seen this week</span><b id="wk-patients">—</b></div>
+          <div class="wk-stat"><span>Total patient-hours in system</span><b id="wk-pthrs">—</b></div>
+          <div class="wk-stat"><span>Simple day-average (unweighted)</span><b id="wk-simple">—</b></div>
+        </div>
+      </div>
+
+      <p class="wk-note" id="wk-note"></p>
+    </div>
+  </section>
+
+  <!-- ── BRUTE FORCE ── -->
+  <section class="tabpanel" id="tab-bf" role="tabpanel" aria-labelledby="t-bf">
+    <div class="week-intro">
+      <p class="tag">Exhaustive · Brute force approach</p>
+      <h2>Every possible <em>week</em></h2>
+      <p>Order doesn't change the weekly average — only how many of each day type. So instead of all 2,187 day-orderings, there are exactly 36 distinct weeks where B + N + S = 7. The brute force approach enumerates every one and computes its flow time. Run it to fill the W column.</p>
+    </div>
+
+    <div class="bf-controls">
+      <button class="rev-btn" id="bf-btn" onclick="runBruteForce()">Run all 36 combinations →</button>
+      <span class="bf-meta" id="bf-meta">Sorted shortest → longest flow time</span>
+    </div>
+
+    <div id="bf-dist" style="margin-bottom:38px">
+      <p class="chart-caption">How the 36 possible weeks distribute by expected flow time</p>
+      <div class="hist-frame">
+        <div class="hist-bars" id="bf-hist-bars"></div>
+        <div class="hist-mark exp" id="bf-hist-you"><span id="bf-hist-you-lbl"></span></div>
+      </div>
+      <div class="hist-axis">
+        <span id="bf-hist-x0">6</span>
+        <span>expected weekly flow time (hours) →</span>
+        <span id="bf-hist-x1">16</span>
+      </div>
+    </div>
+
+    <div id="bf-dept-wrap" style="margin-bottom:38px">
+      <p class="chart-caption">Flow-time spread by department · band = across all 36 weeks · tick = your week</p>
+      <div class="dwbars" id="bf-dept-bars"></div>
+      <div class="dwscale"><span>0 h</span><span>50 h</span></div>
+    </div>
+
+    <div class="bf-scroll">
+      <table class="bf">
+        <thead>
+          <tr>
+            <th>Composition (B · N · S)</th>
+            <th class="num">B</th>
+            <th class="num">N</th>
+            <th class="num">S</th>
+            <th class="num">Patients</th>
+            <th class="num">Patient-hrs</th>
+            <th class="num">Weekly W · distribution (3.5–21 h)</th>
+          </tr>
+        </thead>
+        <tbody id="bf-body"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <footer class="credit">
+    Developed by <strong>Prof. Kedar Pandurang Joshi</strong> · Great Lakes Institute of Management, Chennai
+  </footer>
+
+</div>
+
+<script>
+// Each day type is now a distribution: triangular min · mode · max
+// for both throughput λ and patients-in-system L.
+const DATA = {
+  busy:   { color:'#FF2D55', lam:{min:130,mode:144,max:160}, L:{min:84,mode:96, max:112}, waitN:68, treatN:28 },
+  normal: { color:'#FFCC00', lam:{min:70, mode:80, max:92 }, L:{min:34,mode:40, max:48 }, waitN:27, treatN:13 },
+  slack:  { color:'#00C9B1', lam:{min:40, mode:48, max:58 }, L:{min:9, mode:12, max:16 }, waitN:8,  treatN:4  }
+};
+
+const SCALE = 24; // hours — full extent of W axes / bars
+
+// Flow time from Little's Law, W = L/λ × 24h:
+function wExp(d){ return d.L.mode / d.lam.mode * 24; }   // expected (modes)
+function wLo(d){  return d.L.min  / d.lam.max  * 24; }   // best case: fewest patients, fastest throughput
+function wHi(d){  return d.L.max  / d.lam.min  * 24; }   // worst case: most patients, slowest throughput
+
+// Draw one sample from a triangular(min, mode, max) distribution (inverse-CDF).
+function triSample(t){
+  const a = t.min, c = t.mode, b = t.max;
+  const u = Math.random();
+  const fc = (c - a) / (b - a);
+  return u < fc ? a + Math.sqrt(u * (b - a) * (c - a))
+                : b - Math.sqrt((1 - u) * (b - a) * (b - c));
+}
+
+let current = null;
+
+// ── DEPARTMENTS ──
+// Each department is its own Little's-Law subsystem: it takes a SHARE of the
+// hospital's arrivals (λ) and gives patients a flow time of wMult × hospital W.
+// So L_d = λ_d × W_d / 24, and Σλ_d = λ, ΣL_d = L, ΣλW/Σλ = hospital W.
+const DEPTS = [
+  { key:'er',  name:'Emergency',  share:0.30, wMult:1.1,
+    icon:'<path d="M8.5 1.5h3v3.5H15v3h-3.5V11.5h-3V8H5V5h3.5z"/>' },               // medical cross
+  { key:'opd', name:'Outpatient', share:0.40, wMult:0.6,
+    icon:'<rect x="4" y="2.5" width="12" height="15" rx="1.5"/><path d="M7.5 1.5h5v2.2h-5z"/><path d="M6.5 7.5h7M6.5 10.5h7M6.5 13.5h4"/>' }, // clipboard
+  { key:'srg', name:'Surgery',    share:0.12, wMult:3.0,
+    icon:'<path d="M2.5 13.5l9-9 2.5 2.5-9 9H2.5z"/><path d="M11.5 4.5l2-2 2 2-2 2"/>' }, // scalpel
+  { key:'img', name:'Imaging',    share:0.18, wMult:0.4,
+    icon:'<rect x="2.5" y="3.5" width="15" height="11" rx="1.5"/><path d="M5.5 9.5h2l1.5-3 2 6 1.5-3h2"/>' } // monitor + trace
+];
+// Normalize multipliers so the throughput-weighted average is exactly 1 →
+// the department flow times always reconcile to the hospital's W.
+const _mNorm = DEPTS.reduce((s,d) => s + d.share * d.wMult, 0);
+DEPTS.forEach(d => d.wEff = d.wMult / _mNorm);
+
+const DW_MAX = 50; // hours — shared scale for department flow-time bars across all tabs
+
+// Per-department λ, W and L for a given hospital flow time + total throughput.
+function deptStats(hospW, lamTot){
+  return DEPTS.map(d => {
+    const lam = d.share * lamTot;
+    const w   = hospW * d.wEff;
+    return { key:d.key, name:d.name, icon:d.icon, lam, w, L: lam * w / 24 };
+  });
+}
+
+const PERSON_SVG =
+  '<svg class="person" viewBox="0 0 12 16" aria-hidden="true">' +
+  '<circle class="pp" cx="6" cy="3.3" r="2.5"/>' +
+  '<path class="pp" d="M1.7 15.4 C1.7 8 6 8 6 8 C6 8 10.3 8 10.3 15.4 Z"/></svg>';
+
+// Patient counts per department (= L_d), largest-remainder rounded to sum to L.
+function deptCounts(key){
+  const Ltot = DATA[key].L.mode;
+  const raw  = deptStats(wExp(DATA[key]), DATA[key].lam.mode).map(s => s.L);
+  const sum  = raw.reduce((a,b)=>a+b,0);
+  const scaled = raw.map(v => v * Ltot / sum);
+  const counts = scaled.map(Math.floor);
+  let rem = Ltot - counts.reduce((a,b)=>a+b,0);
+  scaled.map((v,i)=>({i, frac: v - Math.floor(v)}))
+        .sort((a,b)=>b.frac-a.frac)
+        .forEach(o => { if(rem-- > 0) counts[o.i]++; });
+  return counts;
+}
+
+// Render a set of department flow-time bars (color = flow time via wColor).
+function renderWBars(containerId, items, maxW){
+  const c = document.getElementById(containerId);
+  c.innerHTML = '';
+  items.forEach((it, idx) => {
+    const row = document.createElement('div');
+    row.className = 'dwrow';
+    row.innerHTML =
+      '<div class="dwname"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" ' +
+        'stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round">' + it.icon + '</svg>' + it.name + '</div>' +
+      '<div class="dwtrack"><div class="dwfill"></div></div>' +
+      '<div class="dwval">' + it.w.toFixed(1) + ' h</div>';
+    c.appendChild(row);
+    const fill = row.querySelector('.dwfill');
+    fill.style.background = wColor(it.w);
+    setTimeout(() => { fill.style.width = Math.min(100, it.w / maxW * 100) + '%'; }, 60 + idx * 90);
+  });
+}
+
+// Render department flow-time RANGE bars (band = min–max, tick = marker value).
+function renderRangeBars(containerId, items, maxW){
+  const c = document.getElementById(containerId);
+  c.innerHTML = '';
+  items.forEach((it, idx) => {
+    const row = document.createElement('div');
+    row.className = 'dwrow';
+    row.innerHTML =
+      '<div class="dwname"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" ' +
+        'stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round">' + it.icon + '</svg>' + it.name + '</div>' +
+      '<div class="dwtrack open"><div class="dwband"></div><div class="dwmark"></div></div>' +
+      '<div class="dwval">' + it.lo.toFixed(0) + '–' + it.hi.toFixed(0) + ' h</div>';
+    c.appendChild(row);
+    const band = row.querySelector('.dwband'), mark = row.querySelector('.dwmark');
+    const col = wColor((it.lo + it.hi) / 2);
+    band.style.background = col; mark.style.background = col;
+    setTimeout(() => {
+      band.style.left  = (it.lo / maxW * 100) + '%';
+      band.style.width = ((it.hi - it.lo) / maxW * 100) + '%';
+      mark.style.left  = (it.mark / maxW * 100) + '%';
+      mark.style.opacity = '1';
+    }, 60 + idx * 90);
+  });
+}
+
+function renderDepartments(key){
+  const counts = deptCounts(key);
+  const wrap = document.getElementById('depts');
+  wrap.innerHTML = '';
+  DEPTS.forEach((dep, i) => {
+    const card = document.createElement('div');
+    card.className = 'dept';
+    card.style.setProperty('--dept-col', DATA[key].color);
+    let people = '';
+    for(let p = 0; p < counts[i]; p++) people += PERSON_SVG;
+    card.innerHTML =
+      '<div class="dept-head">' +
+        '<svg class="dept-icon" viewBox="0 0 20 20" fill="none" stroke="currentColor" ' +
+        'stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round">' + dep.icon + '</svg>' +
+        '<span class="dept-name">' + dep.name + '</span>' +
+        '<span class="dept-count" id="dc-' + dep.key + '">' + counts[i] + '</span>' +
+      '</div>' +
+      '<div class="dept-ward" id="ward-' + dep.key + '">' + people + '</div>';
+    wrap.appendChild(card);
+  });
+}
+
+// Fill every ward's people in, staggered, and count up the badges.
+function fillDepartments(col, done){
+  const people = [];
+  DEPTS.forEach(dep => {
+    const ward = document.getElementById('ward-' + dep.key);
+    ward.style.color = col;
+    document.getElementById('dc-' + dep.key).style.color = col;
+    document.getElementById('ward-' + dep.key).closest('.dept').classList.add('lit');
+    ward.querySelectorAll('.person').forEach(p => people.push(p));
+  });
+  const dur = 620, step = people.length ? dur / people.length : dur;
+  people.forEach((el, idx) => setTimeout(() => el.classList.add('on'), 30 + idx * step));
+  setTimeout(done, 30 + dur + 60);
+}
+
+// Relabel the scenario in inventory / supply-chain vocabulary (same L = λ × W).
+function updateInventory(key){
+  const d = DATA[key], col = d.color;
+  const L = d.L.mode, lam = d.lam.mode, Wh = wExp(d);
+  const days = Wh / 24;
+  const turnsDay = lam / L;
+  const turnsYear = 365 / days;
+  document.getElementById('inv-L').textContent   = L + ' units';
+  document.getElementById('inv-lam').textContent = lam + '/day';
+  document.getElementById('inv-W').textContent   = days.toFixed(2) + ' days';
+  ['inv-L','inv-lam','inv-W'].forEach(id => document.getElementById(id).style.color = col);
+  document.getElementById('inv-turns').innerHTML =
+    'Inventory turns = demand ÷ inventory = λ ÷ L = <b>' + turnsDay.toFixed(2) +
+    '×/day</b> ≈ <b>' + Math.round(turnsYear).toLocaleString() + '×/year</b> — equivalently 1 ÷ W. ' +
+    'This "warehouse" empties and refills every <b>' + Wh.toFixed(1) + ' h</b>; a slow-moving retailer just runs the same identity at W measured in weeks.';
+}
+
+function setFormulaColor(col){
+  ['sym-L','sym-lam'].forEach(id => document.getElementById(id).style.color = col);
+  ['fn-L','fn-lam'].forEach(id => document.getElementById(id).style.color = col);
+}
+
+// ── PICK SCENARIO ──
+function pick(key){
+  current = key;
+
+  const d = DATA[key];
+
+  // Formula: show L and λ as distributions (mode + range), hide W
+  document.getElementById('fn-L').innerHTML   = d.L.mode + ' pts <span class="fr">(' + d.L.min + '–' + d.L.max + ')</span>';
+  document.getElementById('fn-lam').innerHTML = d.lam.mode + '/day <span class="fr">(' + d.lam.min + '–' + d.lam.max + ')</span>';
+  document.getElementById('fn-W').textContent   = '?';
+  setFormulaColor(d.color);
+  document.getElementById('sym-W').style.color  = '#ddd';
+  document.getElementById('fn-W').style.color   = '#ccc';
+
+  // Buttons
+  document.querySelectorAll('.sc-btn').forEach(b => {
+    const on = b.dataset.key === key;
+    b.classList.toggle('selected', on);
+    b.setAttribute('aria-pressed', on ? 'true' : 'false');
+  });
+
+  // Show departments (people as hollow outlines until revealed)
+  document.getElementById('grid-section').classList.add('show');
+  renderDepartments(key);
+
+  // Inventory reframing + live flow + queueing explorer
+  updateInventory(key);
+  stopFlow();
+  flowReset(key);
+  updateMMC();
+
+  // Show reveal button, hide results
+  const revRow = document.getElementById('rev-row');
+  const revBtn = document.getElementById('rev-btn');
+  revRow.classList.add('show');
+  revBtn.disabled = false;
+  revBtn.textContent = 'Reveal W →';
+
+  document.getElementById('results').classList.remove('show');
+  document.getElementById('dept-w-wrap').classList.remove('show');
+}
+
+// ── REVEAL ──
+function revealW(){
+  if(!current) return;
+  const d = DATA[current];
+  const col = d.color;
+  const w   = wExp(d);
+  const lo  = wLo(d), hi = wHi(d);
+
+  document.getElementById('rev-btn').disabled = true;
+
+  // Start the live flow (unless the user prefers reduced motion)
+  if(!REDUCE) startFlow();
+
+  // 1. Fill the department wards with patients, then continue
+  fillDepartments(col, afterDots);
+
+  function afterDots(){
+    // Department flow-time bars + the headline insight
+    const stats = deptStats(w, d.lam.mode);
+    document.getElementById('dept-w-wrap').classList.add('show');
+    renderWBars('dept-w-bars', stats, DW_MAX);
+    const srg = stats.find(s => s.key === 'srg');
+    const img = stats.find(s => s.key === 'img');
+    const topL = stats.slice().sort((a,b)=>b.L-a.L)[0];
+    document.getElementById('dept-w-note').innerHTML =
+      'Surgery patients wait <strong>' + srg.w.toFixed(0) + ' h</strong> — about 3× the hospital average — while Imaging clears in <strong>' +
+      img.w.toFixed(0) + ' h</strong>. Yet <strong>' + topL.name + '</strong> holds the most patients at once (' +
+      Math.round(topL.L) + '), because per department L = λ × W: the longest stays pile up even on modest arrivals.';
+
+    // Announce to screen readers
+    announce(current.charAt(0).toUpperCase() + current.slice(1) + ' day: ' + d.L.mode +
+      ' patients in system, throughput ' + d.lam.mode + ' per day, so average flow time is ' +
+      w.toFixed(1) + ' hours, ranging ' + lo.toFixed(1) + ' to ' + hi.toFixed(1) + ' hours.');
+
+    // 2. Light up W in formula
+    document.getElementById('sym-W').style.color = col;
+    document.getElementById('fn-W').style.color  = col;
+
+    // 3. Show results block
+    document.getElementById('results').classList.add('show');
+    document.getElementById('w-stripe').style.background = col;
+    document.getElementById('w-num').style.color = col;
+    document.getElementById('w-range').innerHTML =
+      'Ranges from <b style="color:' + col + '">' + lo.toFixed(1) + ' h</b> on a good run to <b style="color:' +
+      col + '">' + hi.toFixed(1) + ' h</b> at worst — the same day type, two very different waits.';
+    document.getElementById('w-eq').innerHTML =
+      'expected = ' + d.L.mode + ' ÷ ' + d.lam.mode + ' × 24 = ' + w.toFixed(1) + ' h &nbsp;·&nbsp; ' +
+      'best = ' + d.L.min + ' ÷ ' + d.lam.max + ' · worst = ' + d.L.max + ' ÷ ' + d.lam.min;
+
+    // band bar under the big number
+    const bf = document.getElementById('w-bandfill');
+    const bm = document.getElementById('w-bandmark');
+    bf.style.background = col; bm.style.background = col;
+    requestAnimationFrame(() => requestAnimationFrame(() => {
+      bf.style.left  = (lo / SCALE * 100) + '%';
+      bf.style.width = ((hi - lo) / SCALE * 100) + '%';
+      bm.style.left  = (w / SCALE * 100) + '%';
+      bm.style.opacity = '1';
+    }));
+
+    // 4. Count up W number
+    const numDur = 700;
+    const numStart = performance.now();
+    function countUp(ts){
+      const prog  = Math.min((ts - numStart) / numDur, 1);
+      const eased = 1 - Math.pow(1 - prog, 3);
+      const val   = w * eased;
+      document.getElementById('w-num').textContent = val.toFixed(1);
+      document.getElementById('fn-W').textContent  = val.toFixed(1) + ' h';
+      if(prog < 1) requestAnimationFrame(countUp);
+      else {
+        document.getElementById('w-num').textContent = w.toFixed(1);
+        document.getElementById('fn-W').innerHTML    = w.toFixed(1) + ' h <span class="fr">(' + lo.toFixed(1) + '–' + hi.toFixed(1) + ')</span>';
+      }
+    }
+    requestAnimationFrame(countUp);
+
+    // 5. Slide in comparison RANGE bars (band = best→worst, tick = expected)
+    requestAnimationFrame(() => {
+      requestAnimationFrame(() => {
+        ['busy','normal','slack'].forEach(k => {
+          const dk = DATA[k];
+          const klo = wLo(dk), khi = wHi(dk), kex = wExp(dk);
+          const band = document.getElementById('band-'+k);
+          const mark = document.getElementById('mark-'+k);
+          band.style.left  = (klo / SCALE * 100) + '%';
+          band.style.width = ((khi - klo) / SCALE * 100) + '%';
+          mark.style.left  = (kex / SCALE * 100) + '%';
+          mark.style.opacity = '1';
+          const dim = k === current ? '1' : '0.5';
+          band.style.opacity = k === current ? '0.4' : '0.16';
+          mark.style.opacity = dim;
+          document.getElementById('val-'+k).innerHTML =
+            '<span class="cv-exp">' + kex.toFixed(1) + ' h</span>' +
+            '<span class="cv-rng">' + klo.toFixed(1) + '–' + khi.toFixed(1) + '</span>';
+        });
+      });
+    });
+  }
+}
+
+// Honor reduced-motion preference for all JS-driven animation.
+const REDUCE = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+function announce(msg){
+  const el = document.getElementById('sr-status');
+  if(el) el.textContent = msg;
+}
+
+// ─────────────────────────────────────────
+//  M/M/c QUEUEING — the engine underneath
+// ─────────────────────────────────────────
+const MU = 2.4;  // patients served per bed per day (≈ 10h average service)
+
+// Erlang-C: probability an arrival must wait, given c servers and offered load a (Erlangs).
+function erlangC(c, a){
+  if(a >= c) return 1;                 // unstable / saturated
+  let sum = 1, term = 1;               // k = 0 term is 1
+  for(let k = 1; k <= c - 1; k++){ term *= a / k; sum += term; }
+  const last = term * a / c;           // a^c / c!
+  const top = last * (c / (c - a));
+  return top / (sum + top);
+}
+
+const SERVICE_H = 24 / MU;             // average treatment time (hours), the no-queue floor
+
+// Extra wait for a bed (hours) — the queueing delay only, before treatment (M/M/c).
+function mmcWq(lam, c){
+  const a = lam / MU;                  // offered load in Erlangs
+  if(a >= c) return Infinity;
+  const C = erlangC(c, a);
+  return C / (c * MU - lam) * 24;      // days → hours
+}
+
+function drawMMC(c){
+  const cv = document.getElementById('mmc-canvas');
+  if(!cv) return;
+  const ctx = cv.getContext('2d');
+  const W = cv.width, H = cv.height, PX = 8, PB = 8, PT = 18;
+  ctx.clearRect(0, 0, W, H);
+
+  const maxCap = c * MU;
+  const yMaxH = 18;                    // hours ceiling for the queue-wait plot
+  const x = rho => PX + rho * (W - PX);
+  const y = h => (H - PB) - Math.min(h, yMaxH) / yMaxH * (H - PB - PT);
+
+  // gridlines
+  ctx.strokeStyle = '#f1f1f1'; ctx.lineWidth = 1;
+  [4, 8, 12, 16].forEach(h => { ctx.beginPath(); ctx.moveTo(PX, y(h)); ctx.lineTo(W, y(h)); ctx.stroke(); });
+
+  // the Wq-vs-ρ curve (queue wait climbs from ~0 and explodes near saturation)
+  ctx.beginPath();
+  for(let i = 0; i <= 240; i++){
+    const rho = i / 240 * 0.985;
+    const yy = y(mmcWq(rho * maxCap, c));
+    if(i === 0) ctx.moveTo(x(rho), yy); else ctx.lineTo(x(rho), yy);
+  }
+  ctx.strokeStyle = '#0a0a0a'; ctx.lineWidth = 2; ctx.stroke();
+
+  // mark the three scenarios at their utilization
+  ['slack','normal','busy'].forEach(k => {
+    const lam = DATA[k].lam.mode;
+    const rho = lam / maxCap;
+    if(rho >= 1) return;
+    const h = mmcWq(lam, c);
+    ctx.beginPath(); ctx.arc(x(rho), y(h), 5, 0, Math.PI * 2);
+    ctx.fillStyle = DATA[k].color; ctx.fill();
+    ctx.strokeStyle = '#fff'; ctx.lineWidth = 1.5; ctx.stroke();
+    ctx.fillStyle = '#888'; ctx.font = '600 9px -apple-system,system-ui,sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText(k[0].toUpperCase() + k.slice(1), x(rho), y(h) - 11);
+  });
+}
+
+function updateMMC(){
+  const c = +document.getElementById('mmc-beds-input').value;
+  document.getElementById('mmc-beds').textContent = c + ' beds';
+  drawMMC(c);
+  if(!current) return;
+  const lam = DATA[current].lam.mode;
+  const rho = lam / (c * MU);
+  const col = rho >= 0.9 ? '#FF2D55' : rho >= 0.75 ? '#E8A100' : '#00A896';
+  const rhoEl = document.getElementById('mmc-rho');
+  rhoEl.textContent = (rho * 100).toFixed(0) + '%';
+  rhoEl.style.color = col;
+
+  const wq = mmcWq(lam, c);
+  const wEl = document.getElementById('mmc-w');
+  wEl.textContent = (rho >= 1 || !isFinite(wq)) ? '∞' : (wq < 0.05 ? '0.0' : wq.toFixed(1)) + ' h';
+  wEl.style.color = col;
+
+  const readout = document.getElementById('mmc-readout');
+  if(rho >= 1){
+    readout.innerHTML = 'At <strong>' + c + ' beds</strong> the ' + current +
+      ' arrival rate (' + lam + '/day) <strong>exceeds capacity</strong> (' + (c*MU).toFixed(0) +
+      '/day) — the queue grows without bound. Add beds to stabilize.';
+  } else {
+    readout.innerHTML = 'At <strong>' + c + ' beds</strong>, a ' + current + ' day runs at <strong>' +
+      (rho*100).toFixed(0) + '% utilization</strong>, adding <strong>' + (wq < 0.05 ? '0.0' : wq.toFixed(1)) +
+      ' h</strong> of waiting for a bed on top of treatment. Slide beds toward capacity: this stays near zero while beds are spare, then climbs steeply past ~85% utilization — the queueing reason a busy day hurts far more than its arrival count alone suggests.';
+  }
+}
+
+// ─────────────────────────────────────────
+//  LIVE PATIENT FLOW — one day, compressed
+// ─────────────────────────────────────────
+const FLOW = { raf:null, running:false, last:0, dots:[], spawnAcc:0, key:null,
+  out:0, cv:null, ctx:null, DAY:14000 };
+
+function flowReset(key){
+  FLOW.key = key;
+  FLOW.dots = []; FLOW.spawnAcc = 0; FLOW.out = 0;
+  if(!FLOW.cv){ FLOW.cv = document.getElementById('flow-canvas'); FLOW.ctx = FLOW.cv.getContext('2d'); }
+  document.getElementById('flow-lam').textContent = DATA[key].lam.mode;
+  // Seed to steady state so the lane isn't empty: backdate a batch of dots.
+  const lam = DATA[key].lam.mode, Wd = wExp(DATA[key]);
+  const dwell = Wd / 24 * FLOW.DAY;
+  const span = 1100 + dwell + 1100;
+  const n = Math.round(lam / FLOW.DAY * span);
+  for(let i = 0; i < n; i++) spawnDot(key, Math.random() * span);
+  drawFlow();
+}
+
+function spawnDot(key, age){
+  const Wd = wExp(DATA[key]);
+  const dwell = Wd / 24 * FLOW.DAY;
+  FLOW.dots.push({
+    age: age || 0,
+    enter: 1100, dwell: dwell, exit: 1100,
+    lane: 18 + Math.random() * 114,
+    jit: Math.random() * Math.PI * 2,
+    counted: false
+  });
+}
+
+function drawFlow(){
+  const ctx = FLOW.ctx, W = FLOW.cv.width, H = FLOW.cv.height;
+  ctx.clearRect(0, 0, W, H);
+  const X0 = 14, BAND0 = 150, BAND1 = 430, X1 = W - 14;
+  const col = DATA[FLOW.key].color;
+
+  // treatment band backdrop + label
+  ctx.fillStyle = 'rgba(0,0,0,0.02)';
+  ctx.fillRect(BAND0, 6, BAND1 - BAND0, H - 12);
+  ctx.fillStyle = '#cfd6dd';
+  ctx.font = '600 8.5px -apple-system,system-ui,sans-serif';
+  ctx.textAlign = 'left';  ctx.fillText('ARRIVE', X0, H - 5);
+  ctx.textAlign = 'center'; ctx.fillText('IN TREATMENT (dwell ∝ W)', (BAND0+BAND1)/2, H - 5);
+  ctx.textAlign = 'right';  ctx.fillText('DISCHARGE', X1, H - 5);
+
+  let inSystem = 0;
+  FLOW.dots.forEach(d => {
+    const a = d.age;
+    let x;
+    if(a < d.enter){ x = X0 + (a / d.enter) * (BAND0 - X0); inSystem++; }
+    else if(a < d.enter + d.dwell){
+      const p = (a - d.enter) / d.dwell;
+      x = BAND0 + p * (BAND1 - BAND0);
+      inSystem++;
+    } else {
+      const p = Math.min(1, (a - d.enter - d.dwell) / d.exit);
+      x = BAND1 + p * (X1 - BAND1);
+      if(a < d.enter + d.dwell + d.exit) inSystem++;
+    }
+    const y = d.lane + Math.sin(a * 0.004 + d.jit) * 2.2;
+    ctx.beginPath(); ctx.arc(x, y, 3.1, 0, Math.PI * 2);
+    ctx.fillStyle = col; ctx.globalAlpha = 0.85; ctx.fill(); ctx.globalAlpha = 1;
+  });
+  document.getElementById('flow-now').textContent = inSystem;
+  document.getElementById('flow-out').textContent = FLOW.out;
+}
+
+function flowStep(ts){
+  if(!FLOW.running) return;
+  const dt = Math.min(60, ts - FLOW.last); FLOW.last = ts;
+  const lam = DATA[FLOW.key].lam.mode;
+  FLOW.spawnAcc += dt;
+  const interval = FLOW.DAY / lam;
+  while(FLOW.spawnAcc >= interval){ FLOW.spawnAcc -= interval; spawnDot(FLOW.key, 0); }
+  FLOW.dots.forEach(d => d.age += dt);
+  // retire finished dots, tally discharges
+  FLOW.dots = FLOW.dots.filter(d => {
+    const done = d.age >= d.enter + d.dwell + d.exit;
+    if(done && !d.counted){ FLOW.out++; }
+    return !done;
+  });
+  drawFlow();
+  FLOW.raf = requestAnimationFrame(flowStep);
+}
+
+function startFlow(){
+  if(FLOW.running || !FLOW.key) return;
+  FLOW.running = true; FLOW.last = performance.now();
+  const b = document.getElementById('flow-btn');
+  b.textContent = '⏸ Pause'; b.setAttribute('aria-pressed', 'true');
+  FLOW.raf = requestAnimationFrame(flowStep);
+}
+function stopFlow(){
+  FLOW.running = false;
+  if(FLOW.raf) cancelAnimationFrame(FLOW.raf);
+  const b = document.getElementById('flow-btn');
+  if(b){ b.textContent = '► Play'; b.setAttribute('aria-pressed', 'false'); }
+}
+function toggleFlow(){ FLOW.running ? stopFlow() : startFlow(); }
+
+// ── TABS ──
+function showTab(id){
+  ['day','week','bf'].forEach(k => {
+    document.getElementById('tab-'+k).classList.toggle('active', k === id);
+    const t = document.getElementById('t-'+k);
+    t.classList.toggle('active', k === id);
+    t.setAttribute('aria-selected', k === id ? 'true' : 'false');
+    t.setAttribute('tabindex', k === id ? '0' : '-1');
+  });
+  if(id !== 'day') stopFlow();          // pause animation when leaving the One Day tab
+}
+
+// Keyboard navigation for the tablist (left/right arrows, home/end).
+(function initTabKeys(){
+  const order = ['day','week','bf'];
+  document.querySelectorAll('.tab').forEach((tab, i) => {
+    tab.addEventListener('keydown', e => {
+      let n = -1;
+      if(e.key === 'ArrowRight') n = (i + 1) % 3;
+      else if(e.key === 'ArrowLeft') n = (i + 2) % 3;
+      else if(e.key === 'Home') n = 0;
+      else if(e.key === 'End') n = 2;
+      if(n < 0) return;
+      e.preventDefault();
+      showTab(order[n]);
+      document.getElementById('t-' + order[n]).focus();
+    });
+  });
+})();
+
+
+// ─────────────────────────────────────────
+//  MODEL A WEEK
+// ─────────────────────────────────────────
+const DOW = ['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
+const TYPE_LABEL = { busy:'B', normal:'N', slack:'S' };
+const CYCLE = ['busy','normal','slack'];
+// A realistic illustrative week to start from
+let week = ['normal','busy','busy','normal','busy','slack','slack'];
+
+function dayW(type){ return wExp(DATA[type]); }   // expected flow time for a day type
+
+function renderWeekGrid(){
+  const grid = document.getElementById('week-grid');
+  grid.innerHTML = '';
+  week.forEach((type, i) => {
+    const cell = document.createElement('button');
+    cell.className = 'day-cell';
+    cell.dataset.type = type;
+    cell.setAttribute('aria-label', DOW[i] + ': ' + type + ' day, tap to change');
+    cell.innerHTML = '<div class="day-dow">' + DOW[i] + '</div>' +
+                     '<div class="day-letter">' + TYPE_LABEL[type] + '</div>';
+    cell.onclick = () => cycleDay(i);
+    grid.appendChild(cell);
+  });
+}
+
+function cycleDay(i){
+  const next = (CYCLE.indexOf(week[i]) + 1) % CYCLE.length;
+  week[i] = CYCLE[next];
+  renderWeekGrid();
+  // editing the week resets the reveal
+  document.getElementById('week-results').classList.remove('show');
+  const b = document.getElementById('week-rev-btn');
+  b.disabled = false;
+  b.textContent = 'Reveal weekly W →';
+}
+
+// Render the Monte-Carlo histogram from a sorted sims array.
+function renderHistogram(sims, p10, p90, expected){
+  const NB = 30;                       // number of bins
+  let lo = sims[0], hi = sims[sims.length - 1];
+  const pad = (hi - lo) * 0.04 || 0.5;
+  lo -= pad; hi += pad;
+  const bw = (hi - lo) / NB;
+  const bins = new Array(NB).fill(0);
+  for(let i = 0; i < sims.length; i++){
+    let b = Math.floor((sims[i] - lo) / bw);
+    if(b < 0) b = 0; if(b >= NB) b = NB - 1;
+    bins[b]++;
+  }
+  const maxC = Math.max(...bins);
+
+  const bars = document.getElementById('hist-bars');
+  bars.innerHTML = '';
+  bins.forEach((c, i) => {
+    const mid = lo + (i + 0.5) * bw;
+    const bar = document.createElement('div');
+    bar.className = 'hist-bar';
+    bar.style.background = wColor(mid);
+    bar.title = mid.toFixed(1) + ' h — ' + c + ' weeks';
+    bars.appendChild(bar);
+    setTimeout(() => { bar.style.height = (c / maxC * 100) + '%'; }, 30 + i * 16);
+  });
+
+  const xpos = v => ((v - lo) / (hi - lo) * 100) + '%';
+  const p10El = document.getElementById('hist-p10');
+  const p90El = document.getElementById('hist-p90');
+  const expEl = document.getElementById('hist-exp');
+  const band  = document.getElementById('hist-band');
+  p10El.style.left = xpos(p10);
+  p90El.style.left = xpos(p90);
+  expEl.style.left = xpos(expected);
+  band.style.left  = xpos(p10);
+  band.style.width = ((p90 - p10) / (hi - lo) * 100) + '%';
+  document.getElementById('hist-exp-lbl').textContent = expected.toFixed(1) + ' h';
+  document.getElementById('hist-x0').textContent = lo.toFixed(1);
+  document.getElementById('hist-x1').textContent = hi.toFixed(1);
+
+  setTimeout(() => {
+    [p10El, p90El, expEl, band].forEach(el => el.style.opacity = '1');
+  }, 30 + NB * 16);
+}
+
+function revealWeek(){
+  document.getElementById('week-rev-btn').disabled = true;
+
+  // Throughput-weighted weekly flow time, weights = mode λ
+  const totalPatients = week.reduce((s,t) => s + DATA[t].lam.mode, 0);
+  const totalPtHours  = week.reduce((s,t) => s + DATA[t].lam.mode * dayW(t), 0); // = Σ λ·W
+  const weeklyW       = totalPtHours / totalPatients;
+  const simpleAvg     = week.reduce((s,t) => s + dayW(t), 0) / 7;
+  // Weekly band by Monte-Carlo: each day's λ and L are sampled independently
+  // from their triangular distributions, so good and bad days partly cancel
+  // (a realistic spread, not the all-go-wrong-at-once worst case).
+  const TRIALS = 6000;
+  const sims = new Float64Array(TRIALS);
+  for(let k=0;k<TRIALS;k++){
+    let sumL=0, sumLam=0;
+    for(let j=0;j<week.length;j++){
+      const d = DATA[week[j]];
+      sumL   += triSample(d.L);
+      sumLam += triSample(d.lam);
+    }
+    sims[k] = 24 * sumL / sumLam;   // weekly W = 24·ΣL ÷ Σλ
+  }
+  sims.sort();
+  const pct = p => sims[Math.floor(p*(TRIALS-1))];
+  const weeklyLo = pct(0.10);   // 10th percentile
+  const weeklyHi = pct(0.90);   // 90th percentile
+  const maxW = SCALE; // 24h ceiling, leaves room for worst-case bands
+
+  // Histogram of the simulated distribution
+  renderHistogram(sims, weeklyLo, weeklyHi, weeklyW);
+
+  // Weekly flow time broken down by department
+  renderWBars('week-dept-bars',
+    DEPTS.map(d => ({ name: d.name, icon: d.icon, w: weeklyW * d.wEff })), DW_MAX);
+
+  // Build the area chart: each block width ∝ patients, height ∝ expected W
+  const bars = document.getElementById('chart-bars');
+  bars.innerHTML = '';
+  week.forEach((type, i) => {
+    const d = DATA[type];
+    const block = document.createElement('div');
+    block.className = 'day-block';
+    block.style.flexGrow = d.lam.mode;       // width ∝ patients
+    block.style.background = d.color;
+    block.innerHTML = '<span class="day-block-letter">' + TYPE_LABEL[type] + '</span>';
+    bars.appendChild(block);
+    // animate height in, staggered
+    const targetH = dayW(type) / maxW * 100;
+    setTimeout(() => { block.style.height = targetH + '%'; }, 60 + i * 70);
+  });
+
+  // Show results container
+  const res = document.getElementById('week-results');
+  res.classList.add('show');
+
+  // Weekly uncertainty band (shaded) behind the expected line
+  const avgBand = document.getElementById('avg-band');
+  avgBand.style.bottom = (weeklyLo / maxW * 100) + '%';
+  avgBand.style.height = ((weeklyHi - weeklyLo) / maxW * 100) + '%';
+  avgBand.style.opacity = '0';
+  setTimeout(() => { avgBand.style.opacity = '1'; }, 600);
+
+  // Position + reveal the weighted-average line
+  const avgLine = document.getElementById('avg-line');
+  avgLine.style.bottom = (weeklyW / maxW * 100) + '%';
+  avgLine.style.opacity = '0';
+  document.getElementById('avg-tag').textContent = 'Weekly avg W = ' + weeklyW.toFixed(1) + ' h';
+  setTimeout(() => { avgLine.style.opacity = '1'; }, 650);
+
+  // Count up the big number
+  const numStart = performance.now();
+  function countUp(ts){
+    const prog  = Math.min((ts - numStart) / 800, 1);
+    const eased = 1 - Math.pow(1 - prog, 3);
+    document.getElementById('wk-num').textContent = (weeklyW * eased).toFixed(1);
+    if(prog < 1) requestAnimationFrame(countUp);
+    else document.getElementById('wk-num').textContent = weeklyW.toFixed(1);
+  }
+  requestAnimationFrame(countUp);
+
+  // Stats
+  document.getElementById('wk-range').textContent    = weeklyLo.toFixed(1) + ' – ' + weeklyHi.toFixed(1) + ' h';
+  document.getElementById('wk-patients').textContent = totalPatients.toLocaleString();
+  document.getElementById('wk-pthrs').textContent    = Math.round(totalPtHours).toLocaleString() + ' h';
+  document.getElementById('wk-simple').textContent   = simpleAvg.toFixed(1) + ' h';
+
+  // Narrative
+  const counts = { busy:0, normal:0, slack:0 };
+  week.forEach(t => counts[t]++);
+  const diff = weeklyW - simpleAvg;
+  let pull;
+  if(Math.abs(diff) < 0.1) pull = 'the weighting barely moves it — your week is fairly even.';
+  else if(diff > 0) pull = 'busy days carry extra patients, so the true weekly wait of <strong>' +
+        weeklyW.toFixed(1) + ' h</strong> sits <strong>' + diff.toFixed(1) +
+        ' h above</strong> the naïve day-average of ' + simpleAvg.toFixed(1) + ' h.';
+  else pull = 'slack days carry fewer patients, so the true weekly wait of <strong>' +
+        weeklyW.toFixed(1) + ' h</strong> sits <strong>' + Math.abs(diff).toFixed(1) +
+        ' h below</strong> the naïve day-average of ' + simpleAvg.toFixed(1) + ' h.';
+  document.getElementById('wk-note').innerHTML =
+    'This week ran ' + counts.busy + ' busy · ' + counts.normal + ' normal · ' + counts.slack +
+    ' slack. Because flow time is weighted by throughput (W = total patient-hours ÷ total patients), ' + pull +
+    ' The shaded band is a 6,000-run Monte-Carlo: each day\'s λ and L are drawn independently, so good and bad days partly offset — 80% of simulated weeks land between <strong>' +
+    weeklyLo.toFixed(1) + '</strong> and <strong>' + weeklyHi.toFixed(1) + ' h</strong>. Re-run to resample.';
+}
+
+renderWeekGrid();
+
+// ─────────────────────────────────────────
+//  BRUTE FORCE — enumerate all 36 (B,N,S) weeks
+// ─────────────────────────────────────────
+function comboW(b, n, s){
+  const lamB = DATA.busy.lam.mode, lamN = DATA.normal.lam.mode, lamS = DATA.slack.lam.mode;
+  const pt = b*lamB + n*lamN + s*lamS;
+  const wgt = (fn) => (b*lamB*fn(DATA.busy) + n*lamN*fn(DATA.normal) + s*lamS*fn(DATA.slack)) / pt;
+  const ph = b*lamB*wExp(DATA.busy) + n*lamN*wExp(DATA.normal) + s*lamS*wExp(DATA.slack);
+  return { w: wgt(wExp), lo: wgt(wLo), hi: wgt(wHi), patients: pt, ptHours: ph };
+}
+
+// blend teal(6h) → yellow(11h) → red(16h)
+function wColor(w){
+  const lo=[0,201,177], mid=[255,204,0], hi=[255,45,85];
+  let t=(w-6)/10; t=Math.max(0,Math.min(1,t));
+  let a,b,f;
+  if(t<0.5){ a=lo; b=mid; f=t/0.5; } else { a=mid; b=hi; f=(t-0.5)/0.5; }
+  const c=a.map((v,i)=>Math.round(v+(b[i]-v)*f));
+  return 'rgb('+c[0]+','+c[1]+','+c[2]+')';
+}
+
+const COMBOS = [];
+for(let b=0;b<=7;b++)
+  for(let n=0;n<=7-b;n++){
+    const s=7-b-n;
+    const r=comboW(b,n,s);
+    COMBOS.push({ b, n, s, ...r });
+  }
+COMBOS.sort((x,y)=>x.w-y.w);
+const BF_MINW = COMBOS[0].w, BF_MAXW = COMBOS[COMBOS.length-1].w;
+
+function compHtml(b,n,s){
+  let h='<div class="comp">';
+  for(let i=0;i<b;i++) h+='<i class="busy"></i>';
+  for(let i=0;i<n;i++) h+='<i class="normal"></i>';
+  for(let i=0;i<s;i++) h+='<i class="slack"></i>';
+  return h+'</div>';
+}
+
+function buildBruteTable(){
+  const body=document.getElementById('bf-body');
+  body.innerHTML='';
+  COMBOS.forEach((c,i)=>{
+    const tr=document.createElement('tr');
+    tr.dataset.idx=i;
+    tr.innerHTML =
+      '<td>'+compHtml(c.b,c.n,c.s)+'</td>'+
+      '<td class="num">'+c.b+'</td>'+
+      '<td class="num">'+c.n+'</td>'+
+      '<td class="num">'+c.s+'</td>'+
+      '<td class="num">'+c.patients.toLocaleString()+'</td>'+
+      '<td class="num">'+Math.round(c.ptHours).toLocaleString()+'</td>'+
+      '<td class="num"><span class="w-cell w-pending">— h</span>'+
+        (i===0?'<span class="tag-min">shortest</span>':'')+
+        (i===COMBOS.length-1?'<span class="tag-max">longest</span>':'')+
+        '<span class="tag-you" data-you>your week</span>'+
+        '<canvas class="w-spark" data-spark width="112" height="28" aria-hidden="true"></canvas></td>';
+    body.appendChild(tr);
+  });
+}
+
+// Histogram of the 36 distinct weeks by expected flow time.
+function renderBfDistribution(youIdx){
+  const lo = 6, hi = 16, NB = 20;          // expected W spans all-slack(6) → all-busy(16)
+  const bw = (hi - lo) / NB;
+  const bins = new Array(NB).fill(0);
+  COMBOS.forEach(c => {
+    let b = Math.floor((c.w - lo) / bw);
+    if(b < 0) b = 0; if(b >= NB) b = NB - 1;
+    bins[b]++;
+  });
+  const maxC = Math.max(...bins);
+  const bars = document.getElementById('bf-hist-bars');
+  bars.innerHTML = '';
+  bins.forEach((c, i) => {
+    const mid = lo + (i + 0.5) * bw;
+    const bar = document.createElement('div');
+    bar.className = 'hist-bar';
+    bar.style.background = wColor(mid);
+    bar.title = mid.toFixed(1) + ' h — ' + c + (c === 1 ? ' week' : ' weeks');
+    bars.appendChild(bar);
+    setTimeout(() => { bar.style.height = (c / maxC * 100) + '%'; }, 30 + i * 22);
+  });
+  const you = document.getElementById('bf-hist-you');
+  if(youIdx >= 0){
+    you.style.left = ((COMBOS[youIdx].w - lo) / (hi - lo) * 100) + '%';
+    document.getElementById('bf-hist-you-lbl').textContent = 'your week · ' + COMBOS[youIdx].w.toFixed(1) + ' h';
+    setTimeout(() => { you.style.opacity = '1'; }, 30 + NB * 22);
+  } else {
+    you.style.opacity = '0';
+  }
+}
+
+// Per-combination weekly-W distribution (Monte-Carlo), drawn as an inline sparkline.
+const SPARK_LO = 3.5, SPARK_HI = 21, SPARK_NB = 22;  // shared x-axis across all rows
+function simComboW(b, n, s, trials){
+  const out = new Float64Array(trials);
+  for(let k = 0; k < trials; k++){
+    let L = 0, La = 0;
+    for(let i = 0; i < b; i++){ L += triSample(DATA.busy.L);   La += triSample(DATA.busy.lam); }
+    for(let i = 0; i < n; i++){ L += triSample(DATA.normal.L); La += triSample(DATA.normal.lam); }
+    for(let i = 0; i < s; i++){ L += triSample(DATA.slack.L);  La += triSample(DATA.slack.lam); }
+    out[k] = 24 * L / La;
+  }
+  return out;
+}
+function drawSpark(cv, sims, col){
+  const ctx = cv.getContext('2d'), W = cv.width, H = cv.height;
+  ctx.clearRect(0, 0, W, H);
+  const bw = (SPARK_HI - SPARK_LO) / SPARK_NB;
+  const bins = new Array(SPARK_NB).fill(0);
+  for(let i = 0; i < sims.length; i++){
+    let bi = Math.floor((sims[i] - SPARK_LO) / bw);
+    if(bi < 0) bi = 0; if(bi >= SPARK_NB) bi = SPARK_NB - 1;
+    bins[bi]++;
+  }
+  const mx = Math.max(...bins) || 1;
+  const colW = W / SPARK_NB;
+  ctx.fillStyle = col;
+  bins.forEach((cnt, i) => {
+    const h = cnt / mx * (H - 2);
+    ctx.fillRect(i * colW + 0.4, H - h, colW - 0.8, h);
+  });
+}
+
+function runBruteForce(){
+  const btn=document.getElementById('bf-btn');
+  btn.disabled=true;
+
+  // which combo matches the current week builder?
+  const wc={busy:0,normal:0,slack:0};
+  week.forEach(t=>wc[t]++);
+  const youIdx = COMBOS.findIndex(c=>c.b===wc.busy && c.n===wc.normal && c.s===wc.slack);
+
+  // distribution of all 36 weeks
+  renderBfDistribution(youIdx);
+
+  // department flow-time spread across all weeks (hospital W spans 6→16)
+  const youHospW = youIdx >= 0 ? COMBOS[youIdx].w : 11;
+  renderRangeBars('bf-dept-bars',
+    DEPTS.map(d => ({
+      name: d.name, icon: d.icon,
+      lo: BF_MINW * d.wEff, hi: BF_MAXW * d.wEff, mark: youHospW * d.wEff
+    })), DW_MAX);
+
+  const rows=document.querySelectorAll('#bf-body tr');
+  rows.forEach((tr,i)=>{
+    const c=COMBOS[i];
+    setTimeout(()=>{
+      const cell=tr.querySelector('.w-cell');
+      cell.textContent=c.w.toFixed(1)+' h';
+      cell.classList.remove('w-pending');
+      cell.classList.add('shown');
+      const col=wColor(c.w);
+      cell.style.background=col.replace('rgb','rgba').replace(')',',0.16)');
+      cell.style.color=col;
+      const spark=tr.querySelector('[data-spark]');
+      if(spark){
+        drawSpark(spark, simComboW(c.b, c.n, c.s, 800), col);
+        spark.classList.add('shown');
+        spark.setAttribute('aria-label',
+          'Weekly flow time distribution, expected ' + c.w.toFixed(1) +
+          ' hours, ranging about ' + c.lo.toFixed(1) + ' to ' + c.hi.toFixed(1) + ' hours.');
+      }
+      tr.querySelectorAll('.tag-min,.tag-max').forEach(t=>t.classList.add('shown'));
+      if(i===youIdx){
+        tr.classList.add('highlight');
+        const yt=tr.querySelector('[data-you]');
+        if(yt) yt.classList.add('shown');
+      }
+    }, 40 + i*55);
+  });
+
+  setTimeout(()=>{
+    document.getElementById('bf-meta').innerHTML =
+      'Flow time ranges from <b>'+BF_MINW.toFixed(1)+' h</b> (all-slack week) to <b>'+
+      BF_MAXW.toFixed(1)+' h</b> (all-busy week) across the 36 distinct weeks.';
+  }, 40 + COMBOS.length*55 + 200);
+}
+
+buildBruteTable();
+</script>
